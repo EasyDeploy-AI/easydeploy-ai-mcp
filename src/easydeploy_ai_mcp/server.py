@@ -1011,10 +1011,12 @@ async def create_dataset_version(
       key starts with ``users/{userId}/``; in an organization project, dataset
       files live in the project's storage and the key starts with
       ``projects/{projectId}/datasets/``. Any other form (an https URL, a key
-      with another prefix) is refused before calling the API. The API accepts
-      a file under your own storage prefix ``users/{userId}/`` or, in an
-      organization project, a file of one of that project's dataset versions
-      (the new version shares it); any other location is a 400.
+      with another prefix) is refused before calling the API. The API accepts,
+      in a personal project, a file under your own storage prefix
+      ``users/{userId}/``; in an organization project, a file you uploaded for
+      that project (``users/{userId}/projects/{projectId}/datasets/...``) or a
+      file of one of that project's dataset versions, which the new version
+      shares. Any other location is a 400.
 
     **Update** (change qa_status on an existing version):
       Required: ``version_id``, ``qa_status`` (pending | in_progress | ready | blocked).
