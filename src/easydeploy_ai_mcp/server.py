@@ -964,22 +964,25 @@ def _dataset_version_s3_key(file_url: str) -> str:
     """Turn ``create_dataset_version``'s ``file_url`` into the API's ``s3Key``.
 
     Accepts ``s3://{bucket}/{key}`` (the bucket is dropped) or a bare key that
-    already starts with ``users/`` (used unchanged). Anything else raises
-    ValueError rather than guessing which part is the bucket.
+    starts with ``users/`` (a file in the caller's own storage) or
+    ``projects/`` (a file in an organization project's storage, which is where
+    org projects keep dataset versions). Either is used unchanged; the API
+    decides whether this caller may register it in this project. Anything else
+    raises ValueError rather than guessing which part is the bucket.
     """
     value = file_url.strip()
     if value.startswith("s3://"):
         bucket, _, key = value[len("s3://"):].partition("/")
         if bucket and key:
             return key
-    elif value.startswith("users/"):
+    elif value.startswith(("users/", "projects/")):
         return value
     raise ValueError(
         f"file_url {value!r} is not a dataset file location. Pass either the "
-        "s3:// URL of the file (s3://{bucket}/users/{userId}/...) or its bare "
-        "S3 key starting with users/{userId}/: the s3Key field of the dataset "
-        "version, which complete_upload returns as datasetVersion.s3Key and "
-        "get_dataset_version returns as s3Key."
+        "s3:// URL of the file or its bare S3 key (starting with users/{userId}/ "
+        "or, in an organization project, projects/{projectId}/): the s3Key "
+        "field of the dataset version, which complete_upload returns as "
+        "datasetVersion.s3Key and get_dataset_version returns as s3Key."
     )
 
 
@@ -1002,13 +1005,16 @@ async def create_dataset_version(
     **Create** (register an S3 file as a new version):
       Required: ``version_type`` (raw | qa_cleaned | training), ``file_url``,
       ``qa_metadata`` (freeform JSON with QA results). ``file_url`` accepts either
-      the file's s3:// URL (``s3://{bucket}/users/{userId}/...``) or its bare S3
-      key starting with ``users/{userId}/`` — the ``s3Key`` field that
+      the file's s3:// URL or its bare S3 key — the ``s3Key`` field that
       ``complete_upload`` returns as ``datasetVersion.s3Key`` and
-      ``get_dataset_version`` returns as ``s3Key``. Any other form (an https URL,
-      a key with another prefix) is refused before calling the API. The file must
-      be under your own storage prefix ``users/{userId}/``; the API rejects any
-      other location with 400.
+      ``get_dataset_version`` returns as ``s3Key``. In a personal project that
+      key starts with ``users/{userId}/``; in an organization project, dataset
+      files live in the project's storage and the key starts with
+      ``projects/{projectId}/datasets/``. Any other form (an https URL, a key
+      with another prefix) is refused before calling the API. The API accepts
+      a file under your own storage prefix ``users/{userId}/`` or, in an
+      organization project, a file of one of that project's dataset versions
+      (the new version shares it); any other location is a 400.
 
     **Update** (change qa_status on an existing version):
       Required: ``version_id``, ``qa_status`` (pending | in_progress | ready | blocked).
