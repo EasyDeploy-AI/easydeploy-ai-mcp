@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-08
+
+### Added
+
+- **MCP Registry listing.** `server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io) as `ai.easydeploy/easydeploy-ai-mcp`. The README carries the `mcp-name` marker the registry uses to verify PyPI ownership, so from this release the registry entry also lists the PyPI package next to the hosted endpoint. `RELEASING.md` covers publishing to the registry.
+
 ### Fixed
 
 - `create_dataset_version` accepts a `file_url` in an organization project's storage (`projects/{projectId}/...`). Since organizations, org projects keep dataset versions there, so the `s3Key` that `complete_upload` and `get_dataset_version` return starts with `projects/`, and passing it back (for example to register a `raw` version's file as a `training` version) was refused before the request was sent. The API decides whether the caller may register it (it accepts a file of one of that project's own dataset versions).
@@ -200,7 +206,8 @@ all. stdio users are unaffected beyond the `caller_channel` fix.
 - Optional `MCP_SERVICE_TOKEN` for gating the HTTP MCP surface; HTTPS-only calls to the EasyDeploy API.
 - `Dockerfile` for self-hosted deployments.
 
-[Unreleased]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.4.3...v0.5.0
 [0.4.3]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/easydeploy-ai/easydeploy-ai-mcp/compare/v0.4.1...v0.4.2
