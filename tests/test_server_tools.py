@@ -440,6 +440,30 @@ async def test_eda_mcp_create_dataset_version_resolves_s3_key(eda_mcp_server, fi
     assert mock_fn.call_args[0][2]["s3Key"] == _USER_KEY
 
 
+_ORG_KEY = "projects/p/datasets/d/v1/f.csv"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "file_url",
+    [f"s3://my-bucket/{_ORG_KEY}", _ORG_KEY],
+    ids=["s3-url", "bare-key"],
+)
+async def test_eda_mcp_create_dataset_version_accepts_org_project_keys(eda_mcp_server, file_url):
+    # Org projects keep dataset versions under projects/{projectId}/datasets/,
+    # and that is the s3Key complete_upload returns there.
+    mock_fn = AsyncMock(return_value={"datasetVersion": {"id": "dv-2", "version": 2}})
+    with patch("easydeploy_ai_mcp.server.api_client.create_dataset_version", mock_fn):
+        async with Client(eda_mcp_server) as client:
+            result = await client.call_tool("create_dataset_version", {
+                "project_id": "p", "dataset_id": "d",
+                "version_type": "training", "file_url": file_url, "qa_metadata": {},
+            })
+
+    assert not result.is_error
+    assert mock_fn.call_args[0][2]["s3Key"] == _ORG_KEY
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "file_url",
@@ -449,6 +473,8 @@ async def test_eda_mcp_create_dataset_version_resolves_s3_key(eda_mcp_server, fi
         "my-bucket/users/abc/f.csv",
         "s3://my-bucket",
         "s3://my-bucket/",
+        "orgs/o/projects/p/f.csv",
+        "my-bucket/projects/p/datasets/d/f.csv",
     ],
 )
 async def test_eda_mcp_create_dataset_version_rejects_other_file_urls(eda_mcp_server, file_url):
@@ -1765,9 +1791,9 @@ async def test_eda_mcp_upload_descriptions_match_backend_behaviour(eda_mcp_serve
     # get_upload_status only sees start_upload sessions, not web model-builder uploads.
     gs = desc["get_upload_status"]
     assert "web model builder are not visible here" in gs
-    # create_dataset_version only accepts files under the caller's own prefix.
+    # create_dataset_version: the caller's own prefix, or an org project's dataset files.
     cdv = desc["create_dataset_version"]
-    assert "users/{userId}/" in cdv and "400" in cdv
+    assert "users/{userId}/" in cdv and "projects/{projectId}/datasets/" in cdv and "400" in cdv
     # The model-builder URL comes from the API's fallback string; the public one is an example.
     assert "``fallback`` string" in desc["start_upload"]
     blob = " ".join(desc.values())

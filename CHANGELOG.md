@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `create_dataset_version` accepts a `file_url` in an organization project's storage (`projects/{projectId}/...`). Since organizations, org projects keep dataset versions there, so the `s3Key` that `complete_upload` and `get_dataset_version` return starts with `projects/`, and passing it back (for example to register a `raw` version's file as a `training` version) was refused before the request was sent. The API decides whether the caller may register it (it accepts a file of one of that project's own dataset versions).
+
 ## [0.5.0] - 2026-10-15
 
 ### Added
