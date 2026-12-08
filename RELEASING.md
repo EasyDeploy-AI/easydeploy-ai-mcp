@@ -6,18 +6,16 @@
 
 ## Steps
 
-1. **`pyproject.toml`** — set `[project].version` (e.g. `0.1.0`).
-2. **`CHANGELOG.md`** — move `[Unreleased]` notes into a dated section for that version.
-3. **Commit and push to `main`:**
+Releases go through `beta` like every change: a release PR into `beta`, then `beta` → `main`.
 
-   ```bash
-   git checkout main && git pull origin main
-   git add pyproject.toml CHANGELOG.md
-   git commit -m "chore: release 0.1.0"
-   git push origin main
-   ```
-
-4. **Tag** — use `v` + the same semver as `pyproject.toml`:
+1. **Version**: set it in all four places:
+   - `pyproject.toml` `[project].version` (e.g. `0.1.0`);
+   - `src/easydeploy_ai_mcp/__init__.py` `__version__` (served as `serverInfo.version`);
+   - `server.json` `version`;
+   - every `server.json` `packages[].version`.
+2. **`CHANGELOG.md`**: move `[Unreleased]` notes into a dated section for that version, and update the compare links at the bottom.
+3. **PR into `beta`**, then a `beta` → `main` PR. If `main` has a squashed copy of a `beta` commit, merge `main` into the release branch first (keep the release branch's files), so the `beta` → `main` PR doesn't conflict.
+4. **Tag** the merged `main` commit with `v` + the same semver as `pyproject.toml`:
 
    ```bash
    git tag -a v0.1.0 -m "v0.1.0"

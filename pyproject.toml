@@ -42,6 +42,7 @@ dev = [
 ]
 
 [project.scripts]
+easydeploy-ai-mcp = "easydeploy_ai_mcp.cli:run_stdio"
 easydeploy-ai-mcp-stdio = "easydeploy_ai_mcp.cli:run_stdio"
 easydeploy-ai-mcp-http = "easydeploy_ai_mcp.cli:run_http"
 

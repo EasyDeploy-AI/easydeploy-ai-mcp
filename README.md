@@ -132,7 +132,7 @@ Merge the following into the root of that JSON (keep any existing keys):
 }
 ```
 
-Replace `eda_live_YOUR_KEY` with your key from **Account → API Keys** in the EasyDeploy dashboard. Use the full path to `easydeploy-ai-mcp-stdio` (run `which easydeploy-ai-mcp-stdio` to find it) if Claude cannot locate it on your `PATH`.
+Replace `eda_live_YOUR_KEY` with your key from **Account → API Keys** in the EasyDeploy dashboard. Use the full path to `easydeploy-ai-mcp-stdio` (run `which easydeploy-ai-mcp-stdio` to find it) if Claude cannot locate it on your `PATH`. `easydeploy-ai-mcp` is the same command, and `uvx easydeploy-ai-mcp` runs it without installing.
 
 **3. Restart Claude Desktop**
 

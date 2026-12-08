@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **MCP Registry listing.** `server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io) as `ai.easydeploy/easydeploy-ai-mcp`. The README carries the `mcp-name` marker the registry uses to verify PyPI ownership, so from this release the registry entry also lists the PyPI package next to the hosted endpoint. `RELEASING.md` covers publishing to the registry.
 
+- An `easydeploy-ai-mcp` command, the same stdio server as `easydeploy-ai-mcp-stdio`. MCP clients that install from the registry run the package by its name (`uvx easydeploy-ai-mcp`).
+
 ### Fixed
 
 - `create_dataset_version` accepts a `file_url` in an organization project's storage (`projects/{projectId}/...`). Since organizations, org projects keep dataset versions there, so the `s3Key` that `complete_upload` and `get_dataset_version` return starts with `projects/`, and passing it back (for example to register a `raw` version's file as a `training` version) was refused before the request was sent. The API decides whether the caller may register it (it accepts a file of one of that project's own dataset versions).
