@@ -99,6 +99,11 @@ DEFAULT_REDIRECT_RULES: tuple[RedirectRule, ...] = (
     RedirectRule("chatgpt.com", "/connector/oauth/"),
     # ChatGPT GPT actions.
     RedirectRule("chat.openai.com", "/aip/"),
+    # Gemini custom MCP servers (Developer Mode): Google's OAuth redirect
+    # service, one path per connector, e.g. /r/user_bound_custom-mcp-<id>.
+    # The exact host only: googleusercontent.com also serves user content,
+    # so its other subdomains must never receive a code.
+    RedirectRule("oauth-redirect.googleusercontent.com", "/r/"),
     # VS Code and Insiders bounce through their own redirect service.
     RedirectRule("vscode.dev", "/redirect"),
     RedirectRule("insiders.vscode.dev", "/redirect"),
