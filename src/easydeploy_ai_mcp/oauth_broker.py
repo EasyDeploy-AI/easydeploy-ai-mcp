@@ -27,7 +27,17 @@ sent through it, and collect the authorization code — with a PKCE verifier
 they chose themselves, so the code is redeemable. This module is that check,
 and it is deliberately about as tight as the list it replaces: an HTTPS
 callback must match a known client's host **exactly** and, where the client's
-callback path is known, that path too. Subdomains are opt-in per host, because
+callback path is known, that path too.
+
+One residual is worth naming. Per-connector callbacks on a vendor's shared
+redirect service (ChatGPT's ``/connector/oauth/<id>``, Gemini's
+``/r/user_bound_custom-mcp-<id>``) admit every tenant of that service, not
+one client. Someone who creates their own connector there can start a flow
+here with their own PKCE challenge and try to get a signed-in user through
+it; whether the vendor then delivers the code to them depends on the vendor
+binding ``state`` to the session that started it. That is a mix-up risk, not
+an open redirect, and the prefixes are kept as narrow as each vendor's
+callback shape allows to limit it. Subdomains are opt-in per host, because
 one open redirect or dangling CNAME anywhere under a vendor's domain would
 otherwise be a place to collect codes. Loopback is accepted for native clients
 per RFC 8252, and private-use schemes from a short allowlist.
@@ -67,12 +77,15 @@ class RedirectRule:
     ``host`` matches exactly unless ``subdomains`` is set, in which case it
     also covers ``*.host`` (never a bare suffix: ``evilclaude.ai`` is not under
     ``claude.ai``). ``path`` is ``None`` for any path, an exact path, or a
-    prefix when it ends in ``/``.
+    prefix when it ends in ``/`` or ``path_prefix`` is set. ``path_prefix``
+    is for ids that run on from a fixed stem, like Gemini's
+    ``/r/user_bound_custom-mcp-<id>``.
     """
 
     host: str
     path: str | None = None
     subdomains: bool = False
+    path_prefix: bool = False
 
     def matches(self, host: str, path: str) -> bool:
         if host != self.host and not (
@@ -81,7 +94,7 @@ class RedirectRule:
             return False
         if self.path is None:
             return True
-        if self.path.endswith("/"):
+        if self.path_prefix or self.path.endswith("/"):
             return path.startswith(self.path)
         return path == self.path
 
@@ -100,10 +113,18 @@ DEFAULT_REDIRECT_RULES: tuple[RedirectRule, ...] = (
     # ChatGPT GPT actions.
     RedirectRule("chat.openai.com", "/aip/"),
     # Gemini custom MCP servers (Developer Mode): Google's OAuth redirect
-    # service, one path per connector, e.g. /r/user_bound_custom-mcp-<id>.
+    # service, one path per connector, /r/user_bound_custom-mcp-<id>.
     # The exact host only: googleusercontent.com also serves user content,
-    # so its other subdomains must never receive a code.
-    RedirectRule("oauth-redirect.googleusercontent.com", "/r/"),
+    # so its other subdomains must never receive a code. And not all of /r/:
+    # that is Google's general account-linking redirect, shared by every
+    # Assistant and Home linking project, so only the custom-MCP stem is
+    # admitted. The stem is observed rather than documented; if Google
+    # changes it, sign-in fails with a clear 400 rather than opening wider.
+    RedirectRule(
+        "oauth-redirect.googleusercontent.com",
+        "/r/user_bound_custom-mcp-",
+        path_prefix=True,
+    ),
     # VS Code and Insiders bounce through their own redirect service.
     RedirectRule("vscode.dev", "/redirect"),
     RedirectRule("insiders.vscode.dev", "/redirect"),
