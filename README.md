@@ -280,6 +280,7 @@ That works for clients with one fixed callback and cannot work for the rest:
 | --- | --- | --- |
 | Claude (web, Desktop) | `https://claude.ai/api/mcp/auth_callback` | yes |
 | ChatGPT custom connector | `https://chatgpt.com/connector_platform_oauth_redirect`, or `https://chatgpt.com/connector/oauth/<callback_id>` when it cannot identify the issuer | the first only |
+| Gemini custom MCP server (Developer Mode) | `https://oauth-redirect.googleusercontent.com/r/<per-connector id>` | no |
 | VS Code / Insiders | `https://vscode.dev/redirect` | yes |
 | Claude Code, Cursor, MCP Inspector | `http://127.0.0.1:<port chosen at runtime>/callback` | no |
 
@@ -296,6 +297,7 @@ control and collect a signed-in user's authorization code. `oauth_broker.py`
 is about as tight as the list it replaces: an HTTPS callback must match a known
 client's host exactly and, where that client's callback path is known, the path
 too (`claude.ai/api/mcp/auth_callback`, `chatgpt.com/connector/oauth/…`,
+`oauth-redirect.googleusercontent.com/r/…`,
 `vscode.dev/redirect`). Subdomains are never implied — one open redirect or
 dangling CNAME under a vendor's domain would otherwise be a place to collect
 codes. Loopback is accepted per RFC 8252 §7.3, and private-use schemes from a

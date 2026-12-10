@@ -22,6 +22,8 @@ SECRET = b"test-broker-secret"
         "https://chatgpt.com/connector/oauth/abc123",
         "https://chatgpt.com/connector_platform_oauth_redirect",
         "https://chat.openai.com/aip/callback",
+        # Gemini's per-connector callback, minted when the server is added.
+        "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-575802f336820b6aeb8988a3",
         "https://vscode.dev/redirect",
         "https://insiders.vscode.dev/redirect",
         # Runtime loopback ports, RFC 8252 §7.3.
@@ -46,6 +48,12 @@ def test_allows_the_callbacks_real_clients_use(uri):
         "https://evilclaude.ai/cb",
         "https://claude.ai.attacker.example/cb",
         "https://attacker.example/cb",
+        # Google's redirect service is allowed; the rest of googleusercontent.com,
+        # which serves user content, is not.
+        "https://evil.googleusercontent.com/r/x",
+        "https://googleusercontent.com/r/x",
+        "https://oauth-redirect.googleusercontent.com/other",
+        "https://oauth-redirect.googleusercontent.com/r/../../x",
         # Plain http off-loopback would put the code on the wire.
         "http://attacker.example/cb",
         # 0.0.0.0 is not a loopback address.
