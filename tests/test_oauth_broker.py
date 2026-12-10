@@ -54,6 +54,11 @@ def test_allows_the_callbacks_real_clients_use(uri):
         "https://googleusercontent.com/r/x",
         "https://oauth-redirect.googleusercontent.com/other",
         "https://oauth-redirect.googleusercontent.com/r/../../x",
+        # Google's general account-linking redirect: other partners' projects
+        # live under /r/ too, and must not receive our codes.
+        "https://oauth-redirect.googleusercontent.com/r/some-assistant-project",
+        "https://oauth-redirect.googleusercontent.com/r/",
+        "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp",
         # Plain http off-loopback would put the code on the wire.
         "http://attacker.example/cb",
         # 0.0.0.0 is not a loopback address.
